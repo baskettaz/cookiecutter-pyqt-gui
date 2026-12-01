@@ -1,14 +1,34 @@
 {
-  "full_name": "Vesselin Tsvetanov",
-  "email": "vcvetanov@yahoo.com",
-  "github_username": "baskettaz",
-  "project_name": "project_name",
-  "package_name": "package_name",
-  "project_description": "Python Boilerplate contains all the boilerplate you need to create a Python package (highly opinionated :)).",
-  "project_version": "0.0.1",
+  "full_name": "Your Name",
+  "email": "you@example.com",
+  "github_username": "your-github-username",
+  "project_name": "my-qt-app",
+  "package_name": "{{ cookiecutter.project_name | lower | replace('-', '_') | replace('.', '_') | replace(' ', '_') }}",
+  "project_description": "A PyQt6 desktop application.",
+  "project_version": "0.1.0",
+  "python_version": "3.14",
+  "existing_project": false,
+  "github_repo": ["none", "private", "public"],
+  "include_docs": true,
+  "publish_to_pypi": false,
 
-  "_copy_without_render": [
-    "{{cookiecutter.package_name}}/templates/*",
-    "{{cookiecutter.package_name}}/templates/**/*"
-  ]
+  "__prompts__": {
+    "full_name": "Your full name (author, LICENSE)",
+    "email": "Your email (author)",
+    "github_username": "GitHub user or organisation that owns the repo",
+    "project_name": "Project / distribution name = folder name (e.g. my-qt-app)",
+    "package_name": "Python import name (must be a valid identifier)",
+    "project_description": "One-sentence description",
+    "project_version": "Starting version",
+    "python_version": "Minimum Python version",
+    "existing_project": "Add the tooling to an EXISTING project? (never overwrites files, no git/GitHub setup)",
+    "github_repo": {
+      "__prompt__": "Create a GitHub repo? (new projects only)",
+      "none": "No, I'll do it myself",
+      "private": "Yes, private",
+      "public": "Yes, public"
+    },
+    "include_docs": "Include a Zensical docs site + GitHub Pages workflow?",
+    "publish_to_pypi": "Publish to PyPI on v* tags?"
+  }
 }

@@ -1,6 +1,6 @@
 # GitHub Actions Workflows
 
-Your generated project comes with six workflow files and a Dependabot config, all security-hardened out of the box.
+Your generated project comes with up to five workflow files and a Dependabot config, all security-hardened out of the box. `docs.yml` is only added with `include_docs=yes` and `publish.yml` only with `publish_to_pypi=yes`.
 
 ## CI (`ci.yml`)
 
@@ -8,7 +8,7 @@ Runs on every push to `main` and on pull requests. Five jobs:
 
 - **Lint** - checks formatting (`ruff format --check`) and lint rules (`ruff check`)
 - **Type check** - runs [ty](https://docs.astral.sh/ty/) for static type checking
-- **Test** - runs pytest with coverage for Python 3.14
+- **Test** - installs the system libraries Qt needs and runs pytest (with pytest-qt) under coverage, with `QT_QPA_PLATFORM=offscreen` so no display is needed
 - **Coverage** - combines coverage data from all Python versions and posts the report to the GitHub Actions step summary
 - **All checks pass** - a single status check for branch protection (uses [alls-green](https://github.com/re-actors/alls-green))
 
@@ -23,7 +23,7 @@ Runs when you push a tag matching `v*` (e.g., `v0.1.0`). Two jobs:
 
 Publishing uses [Trusted Publishers](https://docs.pypi.org/trusted-publishers/), so there are no API tokens to manage. PyPI verifies the package came from your GitHub repo's workflow via OIDC.
 
-**First-time setup:** The post-generation hook creates the `pypi` environment automatically. You still need to register your repo as a trusted publisher on PyPI. See [PyPI Release Checklist](pypi_release_checklist.md) for the steps.
+**First-time setup:** If the post-generation hook created the GitHub repo, it also created the `pypi` environment. You still need to register your repo as a trusted publisher on PyPI. See [PyPI Release Checklist](pypi_release_checklist.md) for the steps.
 
 ## Documentation (`docs.yml`)
 
@@ -36,7 +36,7 @@ Runs on push to `main`. Two jobs:
 
 ## CodeQL (`codeql.yml`)
 
-Runs on pushes to `main`, pull requests, and a weekly schedule. Uses GitHub's [CodeQL](https://codeql.github.com/) engine with the `security-extended` query suite, which adds medium-precision security checks (taint tracking, injection detection) on top of the default high-precision set. Results appear in your repo's Security > Code scanning tab.
+Runs on pushes to `main`, pull requests, and a weekly schedule, but only on public repositories: code scanning on private repositories needs GitHub Advanced Security, so the job is skipped there (remove the `if:` if you have it). Uses GitHub's [CodeQL](https://codeql.github.com/) engine with the `security-extended` query suite, which adds medium-precision security checks (taint tracking, injection detection) on top of the default high-precision set. Results appear in your repo's Security > Code scanning tab.
 
 CodeQL does dataflow analysis that linters can't: it traces user input across function calls and files to find SQL injection, command injection, SSRF, path traversal, and similar vulnerabilities.
 
@@ -44,11 +44,11 @@ If your package includes compiled code, the workflow has inline comments showing
 
 ## Zizmor (`zizmor.yml`)
 
-Runs on pushes and pull requests that touch `.github/workflows/`. [Zizmor](https://woodruffw.github.io/zizmor/) audits your GitHub Actions workflows for security issues: excessive permissions, unpinned actions, credential exposure, cache poisoning risks, and other patterns that tools like CodeQL don't cover (since CodeQL analyzes your code, not your CI configuration).
+Runs on pushes and pull requests that touch `.github/workflows/`. On public repositories results go to the Security tab; on private repositories (no Advanced Security) zizmor prints them in the job log and fails the job instead. [Zizmor](https://woodruffw.github.io/zizmor/) audits your GitHub Actions workflows for security issues: excessive permissions, unpinned actions, credential exposure, cache poisoning risks, and other patterns that tools like CodeQL don't cover (since CodeQL analyzes your code, not your CI configuration).
 
 ## Dependabot (`dependabot.yml`)
 
-Checks weekly for newer versions of the GitHub Actions used in your workflows and opens PRs to update them. Since all actions are pinned by SHA, Dependabot is how they stay current.
+Checks weekly for newer versions of the GitHub Actions used in your workflows and of your Python dependencies in `uv.lock`, and opens PRs to update them (Python updates are grouped into one PR). Since all actions are pinned by SHA, Dependabot is how they stay current.
 
 A 7-day cooldown prevents Dependabot from proposing updates the moment a new version drops. This gives the community time to discover regressions or compromised releases before your project pulls them in.
 

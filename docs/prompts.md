@@ -1,25 +1,43 @@
 # Prompts
 
-When you create a package, you are prompted to enter these values.
+When you generate a project, cookiecutter asks for these values. Pass any of them on the command line
+as `key=value` to skip the question, e.g. `include_docs=no`.
 
-## Quick example
-
-If your package is called "My Cool Parser":
-
-| Prompt | You enter | Result |
+| Prompt | Default | Used for |
 |---|---|---|
-| `project_name` | `My Cool Parser` | human-readable name for docs |
-| `package_name` | *(press Enter)* | `My-Cool-Parser`, what people `pip install` |
+| `full_name` | `Your Name` | `pyproject.toml` author, LICENSE, docs |
+| `email` | `you@example.com` | `pyproject.toml` author |
+| `github_username` | `your-github-username` | Repository URLs, GitHub repo creation |
+| `project_name` | `my-qt-app` | Distribution name, folder name, window title, GitHub repo name |
+| `package_name` | derived from `project_name` | Import name: `src/<package_name>/` |
+| `project_description` | `A PyQt6 desktop application.` | `pyproject.toml`, README, docs |
+| `project_version` | `0.1.0` | `pyproject.toml`, first `CHANGELOG/<version>.md` |
+| `python_version` | `3.14` | `requires-python`, `.python-version`, CI matrix |
+| `existing_project` | `no` | Add the tooling to an existing project, see [Existing projects](existing_project.md) |
+| `github_repo` | `none` | `private` / `public` creates the repo with `gh` and pushes (new projects only) |
+| `include_docs` | `yes` | Zensical docs site + GitHub Pages workflow |
+| `publish_to_pypi` | `no` | Publish workflow on `v*` tags + `pypi` environment |
 
-The package name is auto-generated from the project name by replacing spaces with hyphens. The import name is auto-generated from the package name by lowercasing and replacing hyphens with underscores. Most of the time you just press Enter for both.
+## Names
 
-## All prompts
+`project_name` may contain letters, digits, `-`, `_` and `.`, and must start and end with a letter or digit
+(the rules PyPI uses). `package_name` defaults to `project_name` in lowercase with `-`, `.` and spaces turned
+into `_`, and must be a valid Python identifier that is not a keyword. Both are checked before anything is
+generated.
 
+| `project_name` | `package_name` (default) |
+|---|---|
+| `my-qt-app` | `my_qt_app` |
+| `Image.Viewer` | `image_viewer` |
 
-- **full_name**: Your full name. Used in `pyproject.toml` author field and the LICENSE file.
-- **email**: Your email address. Used in `pyproject.toml` author field.
-- **github_username**: Your GitHub username. Used for the "Created by" link in the README and the PyPI profile link. Defaults `github_repo_owner` to this value.
-- **project_name**: The human-readable name of your project. Used in documentation headings and the README and as envelope to your GUI-Tool. No spaces are allowed.
-- **package_name**: The name of your package on PyPI, GitHub repo, and top-level directory. Defaults to `project_name` with spaces replaced by hyphens.
-- **project_short_description**: A one-sentence description. Used in `pyproject.toml` and the README.
-- **first_version**: The starting version number of the package. Defaults to `0.1.0`.
+## Your own defaults
+
+Instead of typing your name and email every time, put them in `~/.cookiecutterrc`:
+
+```yaml
+default_context:
+  full_name: "Your Name"
+  email: "you@example.com"
+  github_username: "your-github-username"
+  github_repo: "private"
+```

@@ -13,6 +13,9 @@ permissions: {}
 jobs:
   analyze:
     name: Analyze
+    # Code scanning on private repos needs GitHub Advanced Security (paid).
+    # Remove this condition if you have it.
+    if: ${{ "{{" }} github.event.repository.private != true {{ "}}" }}
     runs-on: ubuntu-latest
     permissions:
       security-events: write

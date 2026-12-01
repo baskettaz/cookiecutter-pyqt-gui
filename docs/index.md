@@ -1,34 +1,42 @@
-# Cookiecutter pyqt6 - Template
+# cookiecutter-pyqt-gui
 
-I built this template to reduce the friction of starting a new PyQt6 project.
-It is a clone of the [cookiecutter-pypackage](https://github.com/audreyfeldroy/cookiecutter-pypackage), but with PyQt6 and a few other tweaks to make it a better fit for GUI applications.
-It includes everything I reach for in my own projects, all configured and working together from the start (highly opinionated).
-The goal is to get you from zero to a fully working project with CI/CD in just a few minutes.
+A Cookiecutter template for PyQt6 desktop applications. It started as a fork of
+[cookiecutter-pypackage](https://github.com/audreyfeldroy/cookiecutter-pypackage) and is reworked for GUI
+applications (highly opinionated).
 
-Answer a few [prompts](prompts.md) and you'll have a complete project: source code with a CLI, a test suite, a documentation site, and CI/CD that handles linting, type checking, testing.
-For the current version the publishing to PyPI is of no concern, but will be updated in the future.
+It works in two ways:
 
-## Your project comes ready with
+- **New project**: answer a few [prompts](prompts.md) and get a project that runs, tests and builds,
+  with git and (optionally) a GitHub repo already set up.
+- **Existing project**: add the tooling to a project you already have. Your files are never overwritten,
+  your code is left alone and no git or GitHub commands are run. See
+  [Existing projects](existing_project.md).
 
-**A real development workflow.** [uv](https://docs.astral.sh/uv/) manages your dependencies and virtual environments. [just](https://github.com/casey/just) gives you one command for everything: `just qa` formats your code with [ruff](https://docs.astral.sh/ruff/), lints it, type-checks with [ty](https://docs.astral.sh/ty/), and runs your [pytest](https://docs.pytest.org/) for Python 3.14.
-A [Typer](https://typer.tiangolo.com/) CLI is wired up and working from the first `uv sync`.
+## What a generated project contains
 
-**A documentation site that deploys itself.** [Zensical](https://zensical.org/) builds your docs with the Material theme, light and dark mode, and [mkdocstrings](https://mkdocstrings.github.io/) generates API reference pages from your docstrings. Push to main and it's live on GitHub Pages. Preview locally with `just docs-serve`.
+**A GUI that runs.** `src/<package>/app.py` creates the `QApplication`, `gui/main_window.py` has a main
+window with a menu and status bar. `just run` starts it.
 
-**Automated PyPI publishing with no tokens to manage(maybe later).** Push a `v*` tag and GitHub Actions builds your package, signs it with [Sigstore](https://docs.pypi.org/attestations/), and publishes via [Trusted Publishers](https://docs.pypi.org/trusted-publishers/). OIDC handles authentication, so there are no API tokens to create, rotate, or leak.
+**Resources without a build step.** Put icons in `gui/icons/` and pictures in `gui/pictures/` and load
+them with `gui.resources.icon("name.svg")`. No `.qrc` file and no `rcc`, because PyQt6 no longer ships
+`pyrcc`. The same code works from source, from an installed wheel and from a PyInstaller bundle.
 
-**Security-hardened CI you don't have to think about.** Every GitHub Action is pinned by SHA. Permissions are minimal. Credentials aren't persisted after checkout. [Dependabot](https://docs.github.com/en/code-security/dependabot) opens PRs weekly to keep your actions current. See [GitHub Actions](github_actions.md) for the full details.
+**A real development workflow.** [uv](https://docs.astral.sh/uv/) manages dependencies,
+[just](https://github.com/casey/just) runs the commands: `just qa` formats and lints with
+[ruff](https://docs.astral.sh/ruff/), type-checks with [ty](https://docs.astral.sh/ty/) and runs
+[pytest](https://docs.pytest.org/) with [pytest-qt](https://pytest-qt.readthedocs.io/).
 
-**Coverage that works the way coverage.py intends.** Branch coverage, parallel mode, Python 3.14 only, and a `fail_under` floor you raise as your project grows. CI collects coverage from every Python version and posts a combined report to the GitHub Actions summary.
+**A standalone app.** `just bundle` builds a folder you can ship with
+[PyInstaller](https://pyinstaller.org/), using the `<package>.spec` file in the project.
 
-**A clean project structure.** [src layout](project_structure.md) so you never accidentally import local code during testing. A [py.typed](https://peps.python.org/pep-0561/) marker and type hints on all starter code. `__main__.py` so your package works with `python -m`. A focused .gitignore instead of the 200-line GitHub default.
+**CI that understands Qt.** Tests run headless on GitHub Actions with the `offscreen` Qt platform.
+Actions are pinned by SHA, permissions are minimal, and CodeQL and zizmor adapt to private repositories.
+See [GitHub Actions](github_actions.md).
 
-**Justfile commands for everything.** `just qa` is the daily driver, but there's also `just test`, `just testall`, `just type-check-watch`, `just coverage`, `just docs-serve`, `just tag`, and more. Run `just list` to see them all. See [Project Structure](project_structure.md#justfile-commands) for the full table.
-
-**Your name on it.** The generated README includes a bold "Created by" line linking to your GitHub profile, PyPI profile, and personal website. You built the package, you should get the credit.
+**Optional parts.** A [Zensical](https://zensical.org/) documentation site deployed to GitHub Pages and
+PyPI publishing with [Trusted Publishers](https://docs.pypi.org/trusted-publishers/) are both prompts.
 
 ## Get started
 
-The [Tutorial](tutorial.md) walks you through everything: generating your package, running the tests, pushing to GitHub, deploying your docs, and publishing your first release to PyPI.
-
+The [Tutorial](tutorial.md) walks through generating a project, running it and releasing it.
 If something goes wrong, check [Troubleshooting](troubleshooting.md).

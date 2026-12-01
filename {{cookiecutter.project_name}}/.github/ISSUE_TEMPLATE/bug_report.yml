@@ -16,8 +16,8 @@ body:
       label: Steps to reproduce
       description: Minimal steps to trigger the bug.
       placeholder: |
-        1. Install with `uv pip install {{ cookiecutter.package_name }}`
-        2. Run `...`
+        1. Start the app with `uv run python -m {{ cookiecutter.package_name }}`
+        2. Click `...`
         3. See error
     validations:
       required: true

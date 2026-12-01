@@ -1,121 +1,97 @@
-# Project Structure
+# Project structure
 
-After generating your package, you'll have a project that looks like this:
+A project generated with the default answers (`project_name=my-qt-app`):
 
-**TODO: Update the project_structure**
 ```
-├───{{cookiecutter.project_name}}
-│   .editorconfig
-│   .gitignore
-│   .python-version
-│   CODE_OF_CONDUCT.md
-│   LICENSE
-│   pyproject.toml
-│   uv.lock
-│   zensical.toml
-│   __init__.py
-│   __main__.py
-│
-├───.github
-│   │   dependabot.yml
-│   │   pull_request_template.md
-│   │
-│   ├───ISSUE_TEMPLATE
-│   │       bug_report.yml
-│   │       config.yml
-│   │       feature_request.yml
-│   │
-│   └───workflows
-│           ci.yml
-│           codeql.yml
-│           docs.yml
-│           publish.yml
-│           zizmor.yml
-│
-├───CHANGELOG
-├───docs
-│       index.md
-│       markdown.md
-│
-├───scripts
-│       release.py
-│       update_rc.py
-│       utils.py
-│       __init__.py
-│
-├───tests
-└───{{cookiecutter.package_name}}
-    │   __init__.py
-    │   __main__.py
-    │
-    ├───cli
-    ├───containers
-    ├───core
-    ├───gui
-    │   │   resources.qrc
-    │   │
-    │   ├───icons
-    │   └───pictures
-    ├───templates
-    │       resources.qrc
-    │
-    └───utilities
+my-qt-app/
+├── .github/
+│   ├── ISSUE_TEMPLATE/            bug report, feature request
+│   ├── workflows/
+│   │   ├── ci.yml                 lint, type check, tests (headless Qt), coverage
+│   │   ├── codeql.yml             code scanning (skipped on private repos)
+│   │   ├── docs.yml               docs site to GitHub Pages     (include_docs)
+│   │   ├── publish.yml            PyPI on v* tags               (publish_to_pypi)
+│   │   └── zizmor.yml             workflow security audit
+│   ├── dependabot.yml             GitHub Actions + uv dependencies
+│   └── pull_request_template.md
+├── CHANGELOG/0.1.0.md             release notes, read by `just release`
+├── docs/index.md                  docs site content          (include_docs)
+├── scripts/
+│   ├── clean.py                   cross-platform `just clean`
+│   └── release.py                 tag + GitHub release
+├── src/my_qt_app/
+│   ├── __init__.py                __version__ from the installed metadata
+│   ├── __main__.py                `python -m my_qt_app`, PyInstaller entry point
+│   ├── app.py                     main(): QApplication + main window
+│   ├── py.typed
+│   ├── cli/                       command-line helpers
+│   ├── containers/                dataclasses / models
+│   ├── core/                      logic without widgets
+│   └── gui/
+│       ├── main_window.py
+│       ├── resources.py           icon(), pixmap(), resource_path()
+│       ├── icons/app.svg
+│       └── pictures/
+├── tests/
+│   ├── test_main_window.py
+│   └── test_resources.py
+├── .editorconfig  .gitignore  .python-version
+├── CODE_OF_CONDUCT.md  LICENSE  README.md
+├── justfile
+├── my_qt_app.spec                 PyInstaller recipe
+├── pyproject.toml
+├── uv.lock                        created by the hook
+└── zensical.toml                  (include_docs)
 ```
 
-## Source code (`project_name/`)
+## src layout
 
-The project uses a **project_name layout**, where your package code lives under `project_name/` rather than at the root. This prevents accidentally importing local code during testing, which is a common source of subtle bugs.
+Code lives in `src/<package>/`. Tests import the installed package (uv installs it in editable mode), so a
+test can never pass by accident because of a stray file in the project root.
 
-Put your code in `project_name/package_name/`. The `utils.py` file is a placeholder to get you started. Rename it, delete it, or add new modules alongside it.
+## Resources
 
-## CLI (`cli.py`)
+PyQt6 dropped the `pyrcc` resource compiler, so the template does not use `.qrc` files. Files in
+`gui/icons/` and `gui/pictures/` are part of the package and are loaded through `importlib.resources`:
 
-Your package includes a [Typer](https://typer.tiangolo.com/) command-line interface. After `uv sync`, you can run it three ways:
+```python
+from my_qt_app.gui.resources import icon, pixmap, resource_path
 
-```bash
-uv run my-package          # via the entry point
-uv run my-package --help   # show help
-uv run python -m my_package  # via __main__.py
+button.setIcon(icon("save.svg"))
+label.setPixmap(pixmap("logo.png"))
+style = open(resource_path("icons", "style.qss")).read()
 ```
 
-The entry point is configured in `pyproject.toml` under `[project.scripts]`. To add commands, add new functions decorated with `@app.command()` in `cli.py`. See the [Typer docs](https://typer.tiangolo.com/tutorial/) for details.
+The wheel includes them automatically, and the `.spec` file copies both folders into the PyInstaller bundle.
 
 ## Justfile commands
 
-Run `just list` to see all available commands. The key ones:
-
-**TODO: Update to te current justfile commands**
-
 | Command | What it does |
 |---|---|
-| `just qa` | Format, lint, type-check, and test (the daily driver) |
-| `just test` | Run tests only |
-| `just testall` | Run tests on Python 3.12, 3.13, and 3.14 |
-| `just type-check` | Type-check with ty |
-| `just type-check-watch` | Type-check in watch mode |
-| `just docs-serve` | Preview docs locally at http://localhost:8000 |
-| `just docs-build` | Build docs |
-| `just coverage` | Run tests with coverage and generate HTML report |
-| `just release` | Tag the current version and push to GitHub |
-| `just build` | Build sdist and wheel |
+| `just run` | Start the application |
+| `just qa` | Format, lint, type-check and test (the daily driver) |
+| `just lint` | Format check + lint without changing files (what CI runs) |
+| `just test [args]` | Run pytest, e.g. `just test -k window` |
+| `just pdb [args]` | Run pytest and open the debugger on failure |
+| `just type-check` / `type-check-concise` / `type-check-watch` | ty |
+| `just coverage` | Tests with coverage, HTML report in `htmlcov/` |
+| `just docs-serve` / `docs-build` | Docs site (with `include_docs`) |
+| `just build` | sdist + wheel in `dist/` |
+| `just bundle` | Standalone app with PyInstaller in `dist/<project_name>/` |
+| `just release` | Tag the version and create a GitHub release |
+| `just publish` | Manual PyPI upload (with `publish_to_pypi`) |
+| `just uv-update` | Upgrade all locked dependencies |
+| `just clean` | Remove build, test and cache files |
 
-## GitHub Actions workflows
+The justfile sets a PowerShell shell on Windows, and every command goes through `uv run`, so the same
+commands work on Windows, macOS and Linux.
 
-Your project includes CI, publish, documentation, and Dependabot workflows, all security-hardened out of the box. See [GitHub Actions Workflows](github_actions.md) for details.
+## pyproject.toml
 
-## Documentation site
-
-The docs site is built with [Zensical](https://zensical.org/) and configured in `zensical.toml`. It uses the Material theme with light/dark mode.
-
-The API reference page (`docs/api.md`) auto-generates documentation from your docstrings using [mkdocstrings](https://mkdocstrings.github.io/). Write docstrings in your code and they'll appear on the docs site automatically.
-
-The post-generation hook enables GitHub Pages automatically. If it couldn't, go to your repo's Settings > Pages and set the source to **GitHub Actions**.
-
-## Configuration (`pyproject.toml`)
-
-Tool configuration lives in `pyproject.toml`:
-
-- **Dependency groups**: `dev` (includes lint, test, typecheck), `docs` (zensical, mkdocstrings)
-- **ruff**: line length 120, rules for pycodestyle, Pyflakes, isort, flake8-bugbear, pyupgrade
-- **ty**: all rules enabled as errors by default. To relax a rule, uncomment the example in `[tool.ty]`
-- **uv**: package mode enabled, dev groups installed by default
+- `dependencies` contains only what the app needs at runtime: `pyqt6`.
+- Dev tools are in dependency groups: `dev` (= `lint` + `test` + `tools`, installed by `uv sync`), `docs`
+  and `bundle` (installed on demand by `just docs-*` and `just bundle`).
+- `[project.gui-scripts]` installs a `my-qt-app` launcher.
+- The build backend is hatchling, packaging `src/my_qt_app`.
+- `[tool.coverage]` measures the package with branch coverage; raise `fail_under` as tests grow.
+- `[tool.pytest.ini_options]` sets `qt_api = "pyqt6"` for pytest-qt.

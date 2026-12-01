@@ -1,4 +1,7 @@
-# Justfile for {{cookiecutter.project_name}}
+# Justfile for {{ cookiecutter.project_name }}
+# Run `just` or `just list` to see all commands.
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # Show available commands
 list:
@@ -6,116 +9,91 @@ list:
 
 alias b := build
 alias c := clean
-alias d := docs-serve
+alias r := run
 alias t := test
 alias ty := type-check
+{%- if cookiecutter.include_docs %}
+alias d := docs-serve
+{%- endif %}
+
+# Start the application
+run:
+    uv run python -m {{ cookiecutter.package_name }}
+
+# Format, lint, type-check and test (the daily driver)
+qa:
+    uv run ruff format .
+    uv run ruff check . --fix
+    uv run ty check --output-format=concise
+    uv run pytest
+
+# Check formatting and lint rules without changing files (same as CI)
+lint:
+    uv run ruff format --check .
+    uv run ruff check .
 
 # Type check the project with ty
 type-check:
-    uv run --python=3.14 ty check .
+    uv run ty check
 
 # Type check with concise output (one diagnostic per line)
 type-check-concise:
-    uv run --python=3.14 ty check --output-format=concise .
+    uv run ty check --output-format=concise
 
 # Type check in watch mode (rechecks on file changes)
 type-check-watch:
-    uv run --python=3.14 ty check --watch .
-
-# Run all the formatting, linting, and testing commands
-qa:
-    uv run --python=3.14 ruff format .
-    uv run --python=3.14 ruff check . --fix
-    uv run --python=3.14 ruff check --select I --fix .
-    uv run --python=3.14 ty check --output-format=concise .
-    uv run --python=3.14 pytest
-
-# Run all the tests for all the supported Python versions
-testall:
-    uv run --python=3.14 pytest
-
-# Run all the tests, but allow for arguments to be passed
+    uv run ty check --watch
+{% raw %}
+# Run the tests, extra arguments are passed to pytest
 test *ARGS:
-    @echo "Running with arg: {{ '{{ARGS}}' }}"
-    uv run --python=3.14 pytest {{ '{{ARGS}}' }}
+    uv run pytest {{ARGS}}
 
-# Run all the tests, but on failure, drop into the debugger
+# Run the tests and drop into the debugger on failure
 pdb *ARGS:
-    @echo "Running with arg: {{ '{{ARGS}}' }}"
-    uv run --python=3.14 pytest --pdb --maxfail=10 {{ '{{ARGS}}' }}
-
-# Run tests with coverage across all supported Python versions
+    uv run pytest --pdb --maxfail=10 {{ARGS}}
+{% endraw %}
+# Run the tests with coverage and write an HTML report to htmlcov/
 coverage:
-    uv run --python=3.14 coverage run -m pytest
-    uv run --python=3.14 coverage report
-    uv run --python=3.14 coverage html
+    uv run coverage run -m pytest
+    uv run coverage combine
+    uv run coverage report
+    uv run coverage html
+{%- if cookiecutter.include_docs %}
 
-# Serve docs locally with live reload
+# Serve docs locally with live reload on http://localhost:8000
 docs-serve:
-    -lsof -ti :8000 | xargs kill
     uv run --group docs zensical serve
 
-# Build docs (strict mode, fails on warnings)
+# Build docs into site/
 docs-build:
     uv run --group docs zensical build --clean
+{%- endif %}
 
-# Build the project, useful for checking that packaging is correct
+# Build the sdist and wheel into dist/
 build:
-    rm -rf build
-    rm -rf dist
+    uv run python scripts/clean.py build
     uv build
 
-# Tag, push, and create a GitHub release
+# Bundle the app into a standalone folder with PyInstaller (dist/{{ cookiecutter.project_name }}/)
+bundle:
+    uv run --group bundle pyinstaller {{ cookiecutter.package_name }}.spec --noconfirm --clean
+
+# Tag the current version, push the tag and create a GitHub release
 release:
     uv run scripts/release.py
+{%- if cookiecutter.publish_to_pypi %}
 
-# Remove all build, test, coverage and Python artifacts
-clean: clean-build clean-pyc clean-test
+# Publish to PyPI by hand (normally the publish workflow does this on a v* tag)
+publish:
+    uv build
+    uv publish
+{%- endif %}
 
-# Remove build artifacts
-clean-build:
-	rm -fr build/
-	rm -fr dist/
-	rm -fr .eggs/
-	find . -name '*.egg-info' -exec rm -fr {} +
-	find . -name '*.egg' -exec rm -f {} +
-
-# Remove Python file artifacts
-clean-pyc:
-	find . -name '*.pyc' -exec rm -f {} +
-	find . -name '*.pyo' -exec rm -f {} +
-	find . -name '*~' -exec rm -f {} +
-	find . -name '__pycache__' -exec rm -fr {} +
-
-# Remove test and coverage artifacts
-clean-test:
-	rm -f .coverage
-	rm -f .coverage.*
-	rm -fr htmlcov/
-	rm -fr .pytest_cache
-
-# recreates the .qrc file for the new icons
-update-resources:
-    uv run python "$(pwd)/scripts/update_rc.py"
-    @echo "===] Resource file (QRC) updated"
-
-# compiles all the resources to the binary format
-# Note: Still using pyrcc5, because there is no such distributed utility with PyQt6
-pyrcc5:
-    pyrcc5 ./{{cookiecutter.package_name}}/gui/resources.qrc -o ./{{cookiecutter.package_name}}/gui/resources_rc.py
-    @echo "===] Resource file compiled"
-
-# Update all qt-resources
-update-qt:
-    just update-resources
-    just pyrcc5
-
-# Update uv dependencies
+# Upgrade all locked dependencies and sync the environment
 uv-update:
     uv lock --upgrade
     uv sync
 
-# Publish to PyPI (manual alternative to GitHub Actions)
-publish:
-    uv build
-    uv publish
+# Remove build, test, coverage and Python artifacts
+clean:
+    uv run python scripts/clean.py
