@@ -1,112 +1,43 @@
+# Development environment for the template itself (not a Python package).
 [project]
-name = "pyqt6template"
-version = "0.0.1"
-description = "Template for GUI projects with usage of PyQt6"
+name = "cookiecutter-pyqt-gui"
+version = "0.1.0"
+description = "Cookiecutter template for PyQt6 desktop applications"
 readme = "README.md"
 requires-python = ">=3.14"
-keywords = ["cookiecutter", "template", "pyqt6"]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Environment :: Console",
-    "Intended Audience :: Developers",
-    "Natural Language :: English",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Topic :: Software Development",
-]
+dependencies = []
 
-dependencies = [
-    "cookiecutter>=2.7.1",
-    "coverage>=7.13.5",
-    "pre-commit>=4.6.0",
-    "pyinstaller>=6.20.0",
-    "pyqt6>=6.11.0",
-    "pytest>=9.0.3",
-    "ruff>=0.15.12",
-    "ty>=0.0.34",
-    "zensical>=0.0.41",
-]
+[tool.uv]
+package = false
 
 [dependency-groups]
 dev = [
-    { include-group = "lint" },
-    { include-group = "test" },
-    { include-group = "tools" },
-]
-lint = [
-    "ruff",
-]
-test = [
-    "coverage",
-    "pytest",
-    "ty",
-    "ipdb",
-]
-tools = [
+    "cookiecutter>=2.7.1",
+    "pytest>=9.0.3",
+    "ruff>=0.15.12",
+    "ty>=0.0.34",
     "rust-just>=1.42.4",
 ]
 docs = [
-    "zensical",
+    "zensical>=0.0.41",
 ]
-
 
 [tool.ruff]
-exclude = [
-    "*cookiecutter.package_name*"
-]
+# The template folder contains Jinja syntax, so it is not valid Python until rendered.
+# The tests render it and lint the result instead.
+# Hooks and scripts run under whatever Python runs cookiecutter, so keep them 3.11-compatible.
+target-version = "py311"
+extend-exclude = ["*cookiecutter.project_name*", "output"]
 
 [tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # Pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear
-    "UP",  # pyupgrade
-]
-ignore = [
-    "E501",  # line length (handled by ruff format for code)
-    "B008",  # function call in defaults (standard typer pattern)
-]
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = ["E501"]
 
 [tool.ty.src]
-exclude = [
-    "*cookiecutter.package_name*",
-]
-
-[tool.coverage.run]
-branch = true
-parallel = true
-source = ["tests/"]
-
-[tool.coverage.report]
-show_missing = true
-skip_covered = true
+exclude = ["*cookiecutter.project_name*", "hooks", "output"]
 
 [tool.pytest.ini_options]
-testpaths = [
-    "tests",
+testpaths = ["tests"]
+markers = [
+    "slow: bakes a project and runs its own tool chain (needs network for uv)",
 ]
-
-
-#[tool.hatch.build.targets.sdist]
-#include = [
-#    "cookiecutter.json",
-#    "justfile",
-#    "pyproject.toml",
-#    "README.md",
-#    "hooks/",
-#    "{{cookiecutter.project_name}}/",
-#]
-#
-#[tool.hatch.build.targets.wheel]
-#packages = ["{{cookiecutter.project_name}}"]
-#
-#[tool.hatch.build.targets.wheel.force-include]
-#"cookiecutter.json" = "{{cookiecutter.project_name}}/cookiecutter.json"
-#"hooks" = "{{cookiecutter.project_name}}/template/hooks"

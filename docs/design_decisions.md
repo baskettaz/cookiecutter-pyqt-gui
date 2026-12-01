@@ -26,12 +26,12 @@ Pre-commit hooks punish frequent committers. If you commit every 5 minutes (good
 
 ## No tox
 
-`uv run --python=3.12 pytest` runs tests on a specific Python version. The justfile's `testall` command runs across different versions, currently 3.14 only.
-CI does the same in a matrix. tox was valuable when managing multiple virtualenvs was hard. uv makes it trivial.
+`uv run --python=3.15 pytest` runs the tests on another Python version, and CI has a version matrix
+(`python_version` by default). tox was valuable when managing multiple virtualenvs was hard; uv makes it trivial.
 
 ## Zensical, not Sphinx
 
-[Zensical](https://zensical.org/) builds on MkDocs with the Material theme. You write Markdown, not reStructuredText. API docs generate from docstrings via [mkdocstrings](https://mkdocstrings.github.io/). The docs site deploys to GitHub Pages, not Read the Docs.
+[Zensical](https://zensical.org/) builds on MkDocs with the Material theme. You write Markdown, not reStructuredText. The docs site deploys to GitHub Pages, not Read the Docs. It is optional (`include_docs`), because many desktop apps don't need one.
 
 ## Trusted Publishers, not API tokens
 
@@ -47,11 +47,34 @@ The publish workflow disables uv's built-in cache. GitHub Actions caches aren't 
 
 ## Built-in coverage, not codecov or coveralls
 
-Coverage runs in CI with branch coverage, parallel mode, and cross-version combining across Python 3.12, 3.13, and 3.14. The report posts to the GitHub Actions summary. No external service to sign up for, no tokens to configure, no third-party access to your repo.
+Coverage runs in CI with branch coverage and parallel mode, and the data of every matrix entry is combined. The report posts to the GitHub Actions summary. No external service to sign up for, no tokens to configure, no third-party access to your repo.
 
-## project_name layout, not flat layout
+## src layout, not flat layout
 
-Your package code lives under `project_name/`, not at the repo root. This prevents tests from accidentally importing local source files instead of the installed package. It's a few extra characters in import paths, but it eliminates an entire class of "works on my machine" bugs.
+Your package code lives under `src/<package>/`, not at the repo root. This prevents tests from accidentally importing local source files instead of the installed package, and eliminates an entire class of "works on my machine" bugs.
+
+## Files on disk, not .qrc resources
+
+PyQt6 removed `pyrcc`, the tool that compiled `.qrc` files into Python modules. Instead of depending on
+PySide's `rcc` or a hand-written compiler, icons and pictures are ordinary package data loaded with
+`importlib.resources`. That works the same from source, from a wheel and from a PyInstaller bundle, and
+there is no generated file to keep in sync.
+
+## pytest-qt and offscreen Qt
+
+GUI code is tested with [pytest-qt](https://pytest-qt.readthedocs.io/). In CI, Qt runs with
+`QT_QPA_PLATFORM=offscreen`, so no X server or Xvfb is needed.
+
+## Existing projects are never modified
+
+`existing_project=yes` backs up every file the template would overwrite and restores it afterwards, skips
+the example code when the project already has Python code, and never runs git or GitHub commands. Adding
+tooling to a private repository should never be able to damage it.
+
+## GitHub repo creation is opt-in and never touches existing repos
+
+The post-generation hook only creates a repository when you choose `private` or `public`. If the repository
+already exists it is left alone: no push, no Pages or environment changes.
 
 ## Focused .gitignore, not the kitchen sink
 

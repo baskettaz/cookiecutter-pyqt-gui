@@ -1,5 +1,7 @@
 # PyPI Release Checklist
 
+Only relevant when you generated the project with `publish_to_pypi=yes`.
+
 ## First-Time Setup (One-Time)
 
 1. Create a PyPI account at [pypi.org](https://pypi.org) if you don't have one.
@@ -13,7 +15,7 @@
    - **Workflow name:** `publish.yml`
    - **Environment name:** `pypi`
 
-4. The post-generation hook already created the `pypi` environment. If it didn't, go to Settings > Environments > New environment and name it `pypi`. Optionally add required reviewers and restrict deployment to `v*` tags.
+4. If the post-generation hook created the GitHub repo, it also created the `pypi` environment. Otherwise go to Settings > Environments > New environment and name it `pypi`. Optionally add required reviewers and restrict deployment to `v*` tags.
 
 5. Run `just release` to trigger the publish (see below).
 
@@ -29,16 +31,16 @@
 2. Bump the version and commit:
 
     ```bash
-    uv version patch  # or: minor, major
+    uv version --bump patch  # or: minor, major
     git add pyproject.toml uv.lock
     git commit -m "Bump version to X.Y.Z"
     ```
 
-3. Push, then tag and push the tag:
+3. Push, then tag, push the tag and create the GitHub release:
 
     ```bash
     git push
-    just tag
+    just release
     ```
 
 4. GitHub Actions builds, signs with Sigstore, and publishes to PyPI automatically.
